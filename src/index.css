@@ -24,6 +24,13 @@ body {
   overscroll-behavior: none;
 }
 
+/* xp.css doesn't set a text colour on buttons, so iOS Safari shows them in
+   its system blue. Use the same text colour as the rest of the page;
+   disabled buttons keep the browser's greyed-out text. */
+button:not(:disabled) {
+  color: #222;
+}
+
 /* Visible keyboard focus everywhere (xp.css only styles some controls). */
 :focus-visible {
   outline: 2px dotted #000;
@@ -178,8 +185,22 @@ button.colour[aria-pressed="true"] {
   max-height: 60vh;
   overflow: auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 12px;
+}
+
+/* A fade pinned to the bottom of the list while there is more to scroll to,
+   since iOS hides scrollbars. At the end of the list it sits below the last
+   row, so nothing is covered. */
+.projects-container::after {
+  content: "";
+  grid-column: 1 / -1;
+  position: sticky;
+  bottom: 0;
+  height: 32px;
+  margin-top: -12px;
+  background: linear-gradient(rgba(236, 233, 216, 0), #ece9d8);
+  pointer-events: none;
 }
 
 .project-card {
@@ -192,9 +213,13 @@ button.colour[aria-pressed="true"] {
   cursor: pointer;
 }
 
+/* Thumbnails fill the card (they are saved at about 200x150). */
 .project-card img {
-  width: 100px;
-  height: 75px;
+  display: block;
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+  aspect-ratio: 4 / 3;
   object-fit: contain;
   background: #fff;
 }
