@@ -22,12 +22,13 @@ export const setCanvasSize = ({
   height,
   width,
 }: SetCanvasSizeOptions): void => {
-  canvas.width = width * 2;
-  canvas.height = height * 2;
-  canvas.style.width = `${width}px`;
-  canvas.style.height = `${height}px`;
+  // Render at 2x for sharp lines on high-density screens. The displayed size
+  // is controlled by CSS so the canvas can scale to fit any screen.
+  const scale = 2;
+  canvas.width = width * scale;
+  canvas.height = height * scale;
 
-  canvas.getContext("2d")?.scale(2, 2);
+  canvas.getContext("2d")?.scale(scale, scale);
 };
 
 interface DrawStrokeOptions {
@@ -46,9 +47,10 @@ export const drawStroke = ({ context, points, colour }: DrawStrokeOptions) => {
   context.moveTo(points[0].x, points[0].y);
   points.forEach((point) => {
     context.lineTo(point.x, point.y);
-    context.stroke();
   });
-  context.closePath();
+  // Stroke once per path rather than once per point, which made long
+  // strokes progressively slower to draw.
+  context.stroke();
 };
 
 export const getCanvasImage = (

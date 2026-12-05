@@ -1,21 +1,25 @@
-import { ChangeEvent, ReactElement, useState } from "react";
+import { FormEvent, ReactElement, useState } from "react";
 import { hide } from "./modules/modals/slice";
 import { useCanvas } from "./CanvasContext";
 import { getCanvasImage } from "./utils/canvasUtils";
 import { getBase64Thumbnail } from "./utils/scaler";
 import { saveProject } from "./modules/strokes/slice";
 import { useAppDispatch } from "./store";
+import { Modal } from "./shared/Modal";
 
 export default function ProjectSaveModal(): ReactElement {
   const [projectName, setProjectName] = useState("");
   const dispatch = useAppDispatch();
   const canvasRef = useCanvas();
+  const close = () => dispatch(hide());
+  const trimmedName = projectName.trim();
 
-  const onProjectNameChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setProjectName(e.target.value);
-  };
+  const onProjectSave = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!trimmedName) {
+      return;
+    }
 
-  const onProjectSave = async () => {
     const file = await getCanvasImage(canvasRef.current);
 
     if (!file) {
@@ -23,26 +27,35 @@ export default function ProjectSaveModal(): ReactElement {
     }
 
     const thumbnail = await getBase64Thumbnail({ file, scale: 0.1 });
-    dispatch(saveProject({ projectName, thumbnail }));
+    dispatch(saveProject({ projectName: trimmedName, thumbnail }));
     setProjectName("");
-    dispatch(hide());
+    close();
   };
 
   return (
-    <div className="window modal-panel">
-      <div className="title-bar">
-        <div className="title-bar-text">Save</div>
-      </div>
-      <div className="window-body">
+    <Modal title="Save project" onClose={close}>
+      <form className="window-body" onSubmit={onProjectSave}>
         <div className="field-row-stacked">
-          <label htmlFor="projectName">Project Name</label>
-          <input id="projectName" onChange={onProjectNameChange} type="text" />
+          <label htmlFor="projectName">Project name</label>
+          <input
+            id="projectName"
+            type="text"
+            value={projectName}
+            onChange={(e) => setProjectName(e.target.value)}
+            required
+            maxLength={80}
+            autoComplete="off"
+          />
         </div>
-        <div className="field-row">
-          <button onClick={onProjectSave}>Save</button>
-          <button onClick={() => dispatch(hide())}>Cancel</button>
+        <div className="field-row modal-actions">
+          <button type="submit" disabled={!trimmedName}>
+            Save
+          </button>
+          <button type="button" onClick={close}>
+            Cancel
+          </button>
         </div>
-      </div>
-    </div>
+      </form>
+    </Modal>
   );
 }
