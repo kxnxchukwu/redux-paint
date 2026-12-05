@@ -1,9 +1,4 @@
-import {
-  ReactElement,
-  useEffect,
-  PointerEvent,
-  useCallback,
-} from "react";
+import { ReactElement, useEffect, PointerEvent, useCallback } from "react";
 import { WIDTH, HEIGHT } from "./constants";
 import "./App.css";
 import { clearCanvas, drawStroke, setCanvasSize } from "./utils/canvasUtils";
@@ -137,15 +132,17 @@ function App(): ReactElement {
       </header>
       <main className="window-body app-body">
         <div className="canvas-area">
-          <canvas
-            ref={canvasRef}
-            role="img"
-            aria-label="Drawing canvas. Draw with a mouse, finger or stylus."
-            onPointerDown={startDrawing}
-            onPointerMove={draw}
-            onPointerUp={endDrawing}
-            onPointerCancel={endDrawing}
-          />
+          <div className="canvas-frame">
+            <canvas
+              ref={canvasRef}
+              role="img"
+              aria-label="Drawing canvas. Draw with a mouse, finger or stylus."
+              onPointerDown={startDrawing}
+              onPointerMove={draw}
+              onPointerUp={endDrawing}
+              onPointerCancel={endDrawing}
+            />
+          </div>
         </div>
         <div className="toolbar" role="toolbar" aria-label="Paint tools">
           <EditPanel />

@@ -67,14 +67,22 @@ h2.title-bar-text {
   justify-content: center;
 }
 
+/* XP-style sunken frame around the canvas (same bevel xp.css uses for
+   fields). The frame is outside the canvas, so pointer mapping is unchanged. */
+.canvas-frame {
+  padding: 2px;
+  line-height: 0;
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #808080,
+    inset -2px -2px #dfdfdf, inset 2px 2px #404040;
+}
+
 canvas {
   display: block;
-  /* Largest 4:3 box that fits the available space. */
-  width: min(100cqw, calc(100cqh * 4 / 3));
+  /* Largest 4:3 box that fits, leaving 2px for the frame on each side. */
+  width: min(calc(100cqw - 4px), calc((100cqh - 4px) * 4 / 3));
   height: auto;
   aspect-ratio: 4 / 3;
   background: #fff;
-  box-shadow: inset -1px -1px #fff, inset 1px 1px grey;
   cursor: url(./icons/pencil.png) 0 34, crosshair;
   /* Let touch draw instead of scrolling or zooming the page. */
   touch-action: none;
@@ -193,6 +201,12 @@ button.colour[aria-pressed="true"] {
 
 /* Phones: denser toolbar, larger touch targets for colours. */
 @media (max-width: 600px) {
+  /* Canvas at the top; the toolbar stays at the bottom within thumb reach,
+     and the space between is free for more tools. */
+  .canvas-area {
+    align-items: flex-start;
+  }
+
   .toolbar {
     gap: 6px;
   }
