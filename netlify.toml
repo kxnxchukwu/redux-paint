@@ -1,8 +1,8 @@
 [build]
   command = "npm run build"
   publish = "build"
-  # Node 18 is end-of-life; Netlify also runs functions on this version.
-  environment = { NODE_VERSION = "22" }
+  # Node 24 LTS (supported to April 2028); functions also run on this version.
+  environment = { NODE_VERSION = "24" }
 
 [functions]
   # Where the serverless functions live.
