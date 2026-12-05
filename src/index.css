@@ -84,8 +84,27 @@ canvas {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-items: flex-end;
-  gap: 8px;
+  /* Equal-height panels so the title bars line up. */
+  align-items: stretch;
+  gap: 16px;
+}
+
+.toolbar .panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.toolbar .panel > .window-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Keep the swatch grid (this rule would otherwise make it a single row). */
+.toolbar .panel > .window-body.colours {
+  display: grid;
+  align-content: center;
 }
 
 .panel .field-row {
@@ -174,6 +193,10 @@ button.colour[aria-pressed="true"] {
 
 /* Phones: denser toolbar, larger touch targets for colours. */
 @media (max-width: 600px) {
+  .toolbar {
+    gap: 6px;
+  }
+
   .app-body {
     padding: 4px;
     gap: 4px;
