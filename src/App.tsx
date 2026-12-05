@@ -1,9 +1,8 @@
 import {
   ReactElement,
   useEffect,
-  MouseEvent,
+  PointerEvent,
   useCallback,
-  CSSProperties,
 } from "react";
 import { WIDTH, HEIGHT } from "./constants";
 import "./App.css";
@@ -24,8 +23,7 @@ import { endStroke } from "./modules/sharedActions";
 import { useCanvas } from "./CanvasContext";
 import { FilePanel } from "./shared/FilePanel";
 import ModalLayer from "./ModalLayer";
-
-const STYLE: CSSProperties = { width: "100%", height: "100%" };
+import { Point } from "./utils/types";
 
 function App(): ReactElement {
   const dispatch = useDispatch();
@@ -97,9 +95,25 @@ function App(): ReactElement {
     });
   }, [currentStroke, getCanvasWithContext]);
 
-  const startDrawing = ({ nativeEvent }: MouseEvent<HTMLCanvasElement>) => {
-    const { offsetX, offsetY } = nativeEvent;
-    dispatch(beginStroke({ x: offsetX, y: offsetY }));
+  // The canvas is drawn at a fixed logical size (WIDTH x HEIGHT) but scaled
+  // with CSS to fit the screen, so map pointer positions back into logical
+  // coordinates. Saved drawings then look the same on every device.
+  const toCanvasPoint = (event: PointerEvent<HTMLCanvasElement>): Point => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return {
+      x: ((event.clientX - rect.left) * WIDTH) / rect.width,
+      y: ((event.clientY - rect.top) * HEIGHT) / rect.height,
+    };
+  };
+
+  const startDrawing = (event: PointerEvent<HTMLCanvasElement>) => {
+    // Primary button / single finger / pen tip only.
+    if (!event.isPrimary || event.button !== 0) {
+      return;
+    }
+    // Keep receiving moves even if the pointer leaves the canvas.
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dispatch(beginStroke(toCanvasPoint(event)));
   };
 
   const endDrawing = () => {
@@ -108,35 +122,38 @@ function App(): ReactElement {
     }
   };
 
-  const draw = ({ nativeEvent }: MouseEvent<HTMLCanvasElement>) => {
-    if (!isDrawing) {
+  const draw = (event: PointerEvent<HTMLCanvasElement>) => {
+    if (!isDrawing || !event.isPrimary) {
       return;
     }
 
-    const { offsetX, offsetY } = nativeEvent;
-
-    dispatch(updateStroke({ x: offsetX, y: offsetY }));
+    dispatch(updateStroke(toCanvasPoint(event)));
   };
 
   return (
-    <div className="window" style={STYLE}>
-      <div className="title-bar">
-        <div className="title-bar-text">Redux Paint</div>
-        <div className="title-bar-controls">
-          <button aria-label="Close" />
+    <div className="window app-window">
+      <header className="title-bar">
+        <h1 className="title-bar-text">Redux Paint</h1>
+      </header>
+      <main className="window-body app-body">
+        <div className="canvas-area">
+          <canvas
+            ref={canvasRef}
+            role="img"
+            aria-label="Drawing canvas. Draw with a mouse, finger or stylus."
+            onPointerDown={startDrawing}
+            onPointerMove={draw}
+            onPointerUp={endDrawing}
+            onPointerCancel={endDrawing}
+          />
         </div>
-      </div>
-      <EditPanel />
-      <ColourPanel />
-      <FilePanel />
+        <div className="toolbar" role="toolbar" aria-label="Paint tools">
+          <EditPanel />
+          <ColourPanel />
+          <FilePanel />
+        </div>
+      </main>
       <ModalLayer />
-      <canvas
-        ref={canvasRef}
-        onMouseDown={startDrawing}
-        onMouseUp={endDrawing}
-        onMouseOut={endDrawing}
-        onMouseMove={draw}
-      />
     </div>
   );
 }

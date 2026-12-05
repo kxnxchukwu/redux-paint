@@ -19,29 +19,29 @@ export const FilePanel = (): ReactElement => {
     saveAs(file, "drawing.png");
   };
   return (
-    <div className="window file">
+    <section className="window panel" aria-labelledby="file-panel-title">
       <div className="title-bar">
-        <div className="title-bar-text">File</div>
+        <h2 className="title-bar-text" id="file-panel-title">
+          File
+        </h2>
       </div>
       <div className="window-body">
         <div className="field-row">
-          <button className="save-button" onClick={exportToFile}>
+          <button onClick={exportToFile} aria-label="Export as PNG">
             Export
           </button>
           <button
-            className="save-button"
             onClick={() => dispatch(show("PROJECTS_SAVE_MODAL"))}
           >
             Save
           </button>
           <button
-            className="load-button"
             onClick={() => dispatch(show("PROJECTS_MODAL"))}
           >
             Load
           </button>
         </div>
       </div>
-    </div>
+    </section>
   );
 };

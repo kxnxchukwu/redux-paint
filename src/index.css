@@ -14,79 +14,185 @@ code {
     monospace;
 }
 
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  overscroll-behavior: none;
+}
+
+/* Visible keyboard focus everywhere (xp.css only styles some controls). */
+:focus-visible {
+  outline: 2px dotted #000;
+  outline-offset: 2px;
+}
+
+/* Headings keep the XP title-bar look; they exist for screen readers. */
+h1.title-bar-text,
+h2.title-bar-text {
+  margin: 0;
+  font-size: inherit;
+  font-weight: bold;
+  line-height: inherit;
+}
+
+.app-window {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.app-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 8px;
+}
+
+.canvas-area {
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 canvas {
-  transform: translate3d(-50%, 0, 0);
-  cursor: url(./icons/pencil.png) 0 34, auto;
-  margin: 100px 50%;
+  display: block;
+  /* Largest 4:3 box that fits the available space. */
+  width: min(100cqw, calc(100cqh * 4 / 3));
+  height: auto;
+  aspect-ratio: 4 / 3;
+  background: #fff;
+  box-shadow: inset -1px -1px #fff, inset 1px 1px grey;
+  cursor: url(./icons/pencil.png) 0 34, crosshair;
+  /* Let touch draw instead of scrolling or zooming the page. */
+  touch-action: none;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.panel .field-row {
+  flex-wrap: wrap;
 }
 
 .colours {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  width: 336px;
+  display: grid;
+  grid-template-columns: repeat(14, 24px);
+  gap: 0;
 }
 
-.colour {
+button.colour {
   width: 24px;
   height: 24px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
   cursor: pointer;
   box-shadow: inset -1px -1px #fff, inset 1px 1px grey, inset -2px -2px #dfdfdf,
     inset 2px 2px #0a0a0a;
 }
 
-.colours-panel {
-  position: fixed;
-  bottom: 40px;
-  left: 50%;
-  transform: translate3d(-50%, 0, 0);
-  z-index: 10;
+button.colour[aria-pressed="true"] {
+  outline: 3px solid #0a246a;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 4px #fff;
 }
 
-.edit {
+.modal-backdrop {
   position: fixed;
-  bottom: 40px;
-  left: 20%;
+  inset: 0;
   z-index: 10;
-}
-
-.file {
-  position: fixed;
-  bottom: 40px;
-  right: 20%;
-  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 12px;
 }
 
 .modal-panel {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate3d(-50%, -50%, 0);
-  z-index: 10;
+  max-width: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-panel > .window-body {
+  overflow: auto;
+}
+
+.modal-actions {
+  justify-content: flex-end;
 }
 
 .projects-container {
-  overflow: auto;
-  max-width: 600px;
-  height: 400px;
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: flex-start;
+  list-style: none;
+  margin: 0;
   padding: 0 10px;
-  width: 600px;
+  width: min(600px, 80vw);
+  max-height: 60vh;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 12px;
 }
 
 .project-card {
-  width: 100px;
-  height: 100px;
-  margin: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px;
   cursor: pointer;
-  text-align: center;
 }
 
 .project-card img {
   width: 100px;
-  height: 100px;
-  margin-bottom: 10px;
+  height: 75px;
+  object-fit: contain;
+  background: #fff;
+}
+
+/* Phones: denser toolbar, larger touch targets for colours. */
+@media (max-width: 600px) {
+  .app-body {
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .toolbar .title-bar {
+    display: none;
+  }
+
+  .toolbar .window-body {
+    margin: 4px;
+  }
+
+  .colours {
+    grid-template-columns: repeat(10, 32px);
+  }
+
+  button.colour {
+    width: 32px;
+    height: 32px;
+  }
 }
