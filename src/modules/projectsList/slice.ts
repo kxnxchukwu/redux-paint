@@ -25,12 +25,13 @@ const slice = createSlice({
     });
     builder.addCase(getProjectsList.fulfilled, (state, action) => {
       state.pending = false;
-      state.projects = action.payload;
+      state.projects = Array.isArray(action.payload) ? action.payload : [];
       state.error = undefined;
     });
-    builder.addCase(getProjectsList.rejected, (state) => {
+    builder.addCase(getProjectsList.rejected, (state, action) => {
       state.pending = false;
-      state.error = "Something went wrong";
+      state.projects = [];
+      state.error = action.error.message ?? "Something went wrong";
     });
   },
 });

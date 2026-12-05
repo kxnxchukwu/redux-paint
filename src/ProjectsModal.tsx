@@ -3,6 +3,8 @@ import { hide } from "./modules/modals/slice";
 import { useSelector } from "react-redux";
 import {
   getProjectsList,
+  projectsListErrorSelector,
+  projectsListPendingSelector,
   projectsListSelector,
 } from "./modules/projectsList/slice";
 import { useAppDispatch } from "./store";
@@ -11,6 +13,8 @@ import { loadProject } from "./modules/strokes/slice";
 export default function ProjectsModal(): ReactElement {
   const dispatch = useAppDispatch();
   const projectsList = useSelector(projectsListSelector);
+  const pending = useSelector(projectsListPendingSelector);
+  const error = useSelector(projectsListErrorSelector);
 
   const onLoadProject = (projectId: string) => {
     dispatch(loadProject(projectId));
@@ -30,6 +34,13 @@ export default function ProjectsModal(): ReactElement {
         </div>
       </div>
       <div className="projects-container">
+        {pending && <p>Loading projects…</p>}
+        {!pending && error && (
+          <p role="alert">Couldn't load projects: {error}</p>
+        )}
+        {!pending && !error && projectsList.length === 0 && (
+          <p>No saved projects yet.</p>
+        )}
         {projectsList.map((project) => {
           return (
             <div

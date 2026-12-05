@@ -54,7 +54,10 @@ const strokes = createSlice({
       }
     });
     builder.addCase(loadProject.fulfilled, (state, action) => {
-      return action.payload?.strokes;
+      // Returning undefined from an RTK reducer throws, so keep the current
+      // drawing if the project (or its strokes) could not be found.
+      const strokes = action.payload?.strokes;
+      return Array.isArray(strokes) ? strokes : state;
     });
   },
 });
