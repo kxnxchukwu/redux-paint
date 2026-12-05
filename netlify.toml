@@ -1,27 +1,19 @@
 [build]
-    functions = "./netlify/functions"
-    environment = { NODE_VERSION = "18", AWS_LAMBDA_JS_RUNTIME = "nodejs18.x" }
-    command = "npm run build"
-    publish = "build"
+  command = "npm run build"
+  publish = "build"
+  # Node 24 LTS (supported to April 2028); functions also run on this version.
+  environment = { NODE_VERSION = "24" }
 
 [functions]
-  # Set the directory where your serverless functions are stored
+  # Where the serverless functions live.
   directory = ".netlify/functions"
   node_bundler = "esbuild"
-  
-  # Set the default runtime for your serverless functions
-  # For example, `nodejs18.x` for Node.js 18
-  [functions.runtime]
-    external_node_modules = [
-      "nodejs18.x",
-      "mongodb",
-      "dotenv"
-    ]
-  [functions.projects]
-    timeout = 20  # Increase timeout to 10 seconds
-    memory = 1024 # Increase memory to 1GB
+  # Ship the MongoDB driver as a normal dependency instead of bundling it.
+  external_node_modules = ["mongodb"]
+  # Note: per-function memory and timeout need a paid Netlify plan, so the
+  # defaults are used.
+
 [dev]
-  # Local development options
+  # Local development with `netlify dev`
   functions = ".netlify/functions"
   port = 8888
-  # This will make Netlify Dev run the app on the specified port
