@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { RootState } from "../../utils/types";
-import { fetchProjectsList } from "./api";
+import { Project, RootState } from "../../utils/types";
+import { fetchProjectsList } from "../../api";
 
 const initialState: RootState["projectsList"] = {
   error: undefined,
@@ -25,12 +25,13 @@ const slice = createSlice({
     });
     builder.addCase(getProjectsList.fulfilled, (state, action) => {
       state.pending = false;
-      state.projects = action.payload;
+      state.projects = Array.isArray(action.payload) ? action.payload : [];
       state.error = undefined;
     });
-    builder.addCase(getProjectsList.rejected, (state) => {
+    builder.addCase(getProjectsList.rejected, (state, action) => {
       state.pending = false;
-      state.error = "Something went wrong";
+      state.projects = [];
+      state.error = action.error.message ?? "Something went wrong";
     });
   },
 });
@@ -47,4 +48,14 @@ export const projectsListPendingSelector = (state: RootState): boolean => {
 
 export const projectsListErrorSelector = (state: RootState) => {
   return state.projectsList.error;
+};
+
+export const getProjectById = (state: RootState, projectId: string) => {
+  const projects = projectsListSelector(state);
+  if (!projects) return {} as Project;
+
+  const project = projects.find((project) => project.id === projectId);
+  if (!project) return {} as Project;
+
+  return project;
 };

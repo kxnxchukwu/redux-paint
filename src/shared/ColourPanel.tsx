@@ -1,58 +1,80 @@
 import { ReactElement } from "react";
-import { useDispatch } from "react-redux";
-import { setStrokeColour } from "../modules/currentStroke/slice";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  currentStrokeSelector,
+  setStrokeColour,
+} from "../modules/currentStroke/slice";
 
-const COLOURS = [
-  "#000000",
-  "#808080",
-  "#c0c0c0",
-  "#ffffff",
-  "#800000",
-  "#ff0000",
-  "#808000",
-  "#ffff00",
-  "#008000",
-  "#00ff00",
-  "#008080",
-  "#00ffff",
-  "#000080",
-  "#0000ff",
-  "#800080",
-  "#ff00ff",
-  "#808040",
-  "#ffff80",
-  "#004040",
-  "#00ff80",
-  "#0080ff",
-  "#80ffff",
-  "#004080",
-  "#8080ff",
-  "#8000ff",
-  "#ff0080",
-  "#804000",
-  "#ff8040",
+// Classic Paint palette, with names for screen readers.
+const COLOURS: { value: string; name: string }[] = [
+  { value: "#000000", name: "Black" },
+  { value: "#808080", name: "Grey" },
+  { value: "#c0c0c0", name: "Silver" },
+  { value: "#ffffff", name: "White" },
+  { value: "#800000", name: "Maroon" },
+  { value: "#ff0000", name: "Red" },
+  { value: "#808000", name: "Olive" },
+  { value: "#ffff00", name: "Yellow" },
+  { value: "#008000", name: "Green" },
+  { value: "#00ff00", name: "Lime" },
+  { value: "#008080", name: "Teal" },
+  { value: "#00ffff", name: "Cyan" },
+  { value: "#000080", name: "Navy" },
+  { value: "#0000ff", name: "Blue" },
+  { value: "#800080", name: "Purple" },
+  { value: "#ff00ff", name: "Magenta" },
+  { value: "#808040", name: "Khaki" },
+  { value: "#ffff80", name: "Light yellow" },
+  { value: "#004040", name: "Dark teal" },
+  { value: "#00ff80", name: "Spring green" },
+  { value: "#0080ff", name: "Azure" },
+  { value: "#80ffff", name: "Light cyan" },
+  { value: "#004080", name: "Dark blue" },
+  { value: "#8080ff", name: "Periwinkle" },
+  { value: "#8000ff", name: "Violet" },
+  { value: "#ff0080", name: "Rose" },
+  { value: "#804000", name: "Brown" },
+  { value: "#ff8040", name: "Orange" },
 ];
+
+const normalise = (colour: string) =>
+  colour.length === 4
+    ? `#${colour[1]}${colour[1]}${colour[2]}${colour[2]}${colour[3]}${colour[3]}`.toLowerCase()
+    : colour.toLowerCase();
 
 export const ColourPanel = (): ReactElement => {
   const dispatch = useDispatch();
-  const onColourChange = (colour: string): void => {
-    dispatch(setStrokeColour(colour));
-  };
+  const { colour: current } = useSelector(currentStrokeSelector);
+  const selected = normalise(current);
+
   return (
-    <div className="window colours-panel">
+    <section
+      className="window panel colours-panel"
+      aria-labelledby="colours-panel-title"
+    >
       <div className="title-bar">
-        <div className="title-bar-text">Colours</div>
+        <h2 className="title-bar-text" id="colours-panel-title">
+          Colours
+        </h2>
       </div>
-      <div className="window-body colours">
-        {COLOURS.map((colour) => (
-          <div
-            key={colour}
+      <div
+        className="window-body colours"
+        role="group"
+        aria-labelledby="colours-panel-title"
+      >
+        {COLOURS.map(({ value, name }) => (
+          <button
+            key={value}
+            type="button"
             className="colour"
-            style={{ backgroundColor: colour }}
-            onClick={() => onColourChange(colour)}
+            style={{ background: value }}
+            aria-label={name}
+            aria-pressed={selected === value}
+            title={name}
+            onClick={() => dispatch(setStrokeColour(value))}
           />
         ))}
       </div>
-    </div>
+    </section>
   );
 };
