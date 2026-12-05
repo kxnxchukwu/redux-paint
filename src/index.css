@@ -24,6 +24,13 @@ body {
   overscroll-behavior: none;
 }
 
+/* xp.css doesn't set a text colour on buttons, so iOS Safari shows them in
+   its system blue. Use the same text colour as the rest of the page;
+   disabled buttons keep the browser's greyed-out text. */
+button:not(:disabled) {
+  color: #222;
+}
+
 /* Visible keyboard focus everywhere (xp.css only styles some controls). */
 :focus-visible {
   outline: 2px dotted #000;
