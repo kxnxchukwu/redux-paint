@@ -1,6 +1,7 @@
 // How docs/drawings were made: Playwright draws them in the running app with
 // real pointer input, saves (to a mocked API, capturing the strokes) and
-// exports the PNG and GIF. Run against `yarn build && yarn preview --port 5055`.
+// exports the PNG and GIF. Run against `yarn build && yarn preview --port 5055`;
+// pass a picture's name to draw only that one.
 // Draws pictures in Retrace with real pointer input, then exports them.
 const { chromium } = require("playwright");
 const fs = require("fs");
@@ -25,6 +26,13 @@ const ellipse = (cx, cy, rx, ry, a0 = 0, a1 = Math.PI * 2, n = 48) => seq(0, n, 
 const disc = (cx, cy, r, sx = 1, sy = 1) => [...spiral(cx, cy, r, 14, sx, sy), ...ellipse(cx, cy, r * sx, r * sy, Math.atan2(0, 1), Math.PI * 2, 72)];
 const bezier = (a, b, c, d, n = 40) => seq(0, n, 1).map((i) => { const t = i / n, u = 1 - t; return [0, 1].map((k) => u*u*u*a[k] + 3*u*u*t*b[k] + 3*u*t*t*c[k] + t*t*t*d[k]); });
 const wave = (y, amp, len, x0 = -10, x1 = 1034, phase = 0) => seq(x0, x1, 16).map((x) => [x, y + Math.sin(x / len + phase) * amp]);
+// Strokes that fill an ellipse rotated by `angle`, running along its long axis.
+const fillOval = (cx, cy, rx, ry, angle, step = 7, inset = 5) => {
+  const [c, s] = [Math.cos(angle), Math.sin(angle)];
+  const at = (u, v) => [cx + u * c - v * s, cy + u * s + v * c];
+  return seq(-ry + inset, ry - inset, step).map((v) => { const h = Math.max(0, rx * Math.sqrt(1 - (v / ry) ** 2) - inset); return [at(-h, v), at(h, v)]; });
+};
+const oval = (cx, cy, rx, ry, angle, n = 40) => { const [c, s] = [Math.cos(angle), Math.sin(angle)]; return seq(0, n, 1).map((i) => { const t = (i / n) * Math.PI * 2, u = Math.cos(t) * rx, v = Math.sin(t) * ry; return [cx + u * c - v * s, cy + u * s + v * c]; }); };
 
 async function painter(page) {
   const box = await page.locator("canvas").boundingBox();
@@ -112,6 +120,58 @@ const pictures = {
     await p.colour("Silver");
     for (const [a, b] of [[[290, 412], [220, 400]], [[290, 418], [222, 425]], [[312, 412], [382, 400]], [[312, 418], [380, 425]]]) await p.line([a, b], 8);
   },
+  async Sunflower(p) {
+    // Sky, paler towards the horizon, and two clouds.
+    await p.size(20);
+    for (const [c, a, b] of [["Azure", 0, 230], ["Light cyan", 230, 620]]) { await p.colour(c); for (const y of seq(a, b, 14)) await p.line([[-10, y], [1034, y]], 40); }
+    await p.colour("White");
+    for (const [x, y, k] of [[150, 110, 1], [880, 300, 0.8]])
+      for (const [dx, dy, r] of [[-50, 10, 34], [0, -12, 46], [52, 8, 36], [100, 16, 26]]) await p.line(disc(x + dx * k, y + dy * k, r * k), 0);
+    // Grass, with blades.
+    await p.colour("Green");
+    for (const y of seq(600, 780, 14)) await p.line(wave(y, 4, 60, -10, 1034, y / 9), 0);
+    await p.colour("Lime"); await p.size(2);
+    for (const x of seq(10, 1020, 23)) { const lean = ((x * 7) % 11) - 5; await p.line([[x, 640 + (x % 40)], [x + lean, 600 + (x % 40) - 30]], 6); }
+    // Stem and leaves.
+    await p.colour("Green"); await p.size(20);
+    for (const dx of [-8, 8]) await p.line(bezier([512 + dx, 360], [500 + dx, 500], [530 + dx, 620], [505 + dx, 780]), 0);
+    for (const [cx, cy, a] of [[420, 560, -0.5], [600, 480, 0.45]]) {
+      await p.size(10);
+      for (const l of fillOval(cx, cy, 92, 34, a)) await p.line(l);
+      await p.colour("Dark teal"); await p.size(2);
+      await p.line(oval(cx, cy, 92, 34, a), 0);
+      const [c, s] = [Math.cos(a), Math.sin(a)];
+      await p.line([[cx - 88 * c, cy - 88 * s], [cx + 80 * c, cy + 80 * s]]);
+      await p.colour("Green");
+    }
+    // Petals: an orange ring behind, a yellow ring in front, each outlined.
+    const [hx, hy] = [512, 270];
+    for (const [colour, n, r, rx, ry, turn] of [["Orange", 18, 150, 66, 24, 0.5], ["Yellow", 18, 140, 64, 23, 0]]) {
+      for (const i of seq(0, n - 1, 1)) {
+        const a = ((i + turn) / n) * Math.PI * 2, cx = hx + Math.cos(a) * r, cy = hy + Math.sin(a) * r;
+        await p.colour(colour); await p.size(10);
+        for (const l of fillOval(cx, cy, rx, ry, a, 6)) await p.line(l);
+        await p.colour(colour === "Yellow" ? "Orange" : "Brown"); await p.size(2);
+        await p.line(oval(cx, cy, rx, ry, a), 0);
+      }
+    }
+    // The seed head: a dark disc, then seeds on a golden-angle spiral.
+    await p.colour("Brown"); await p.size(20); await p.line(disc(hx, hy, 92), 0);
+    await p.colour("Maroon"); await p.size(5); await p.line(ellipse(hx, hy, 96, 96), 0);
+    for (const i of seq(1, 190, 1)) {
+      const a = i * 2.39996, r = 6.3 * Math.sqrt(i);
+      await p.colour(i % 3 ? "Khaki" : "Olive"); await p.size(r > 60 ? 5 : 2);
+      await p.dot([hx + Math.cos(a) * r, hy + Math.sin(a) * r]);
+    }
+    // A bee on its way over.
+    await p.colour("Silver"); await p.size(10);
+    for (const [dx, dy] of [[-8, -22], [10, -24]]) await p.line(disc(820 + dx, 150 + dy, 14), 0);
+    await p.colour("Yellow"); await p.line(disc(820, 160, 22, 1.3, 1), 0);
+    await p.colour("Black"); await p.size(5);
+    for (const dx of [-12, 2, 16]) await p.line([[820 + dx, 141], [820 + dx, 179]], 4);
+    await p.dot([794, 156]);
+    await p.size(2); await p.line([[770, 200], [745, 230], [715, 215], [690, 250], [660, 238]], 10);
+  },
 };
 
 (async () => {
@@ -124,7 +184,8 @@ const pictures = {
     if (r.request().method() === "POST") { const b = JSON.parse(r.request().postData()); saved[b.name] = b; return r.fulfill({ json: { ...b, id: "x" + Object.keys(saved).length, deleteKey: "k" } }); }
     r.fulfill({ json: [] });
   });
-  for (const [name, draw] of Object.entries(pictures)) {
+  const only = process.argv[2];
+  for (const [name, draw] of Object.entries(pictures).filter(([n]) => !only || n === only)) {
     await page.goto("http://localhost:5055/");
     const p = await painter(page);
     const t0 = Date.now();
