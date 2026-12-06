@@ -1,7 +1,7 @@
 // How docs/drawings were made: Playwright draws them in the running app with
 // real pointer input, saves (to a mocked API, capturing the strokes) and
 // exports the PNG and GIF. Run against `yarn build && yarn preview --port 5055`.
-// Draws pictures in Redux Paint with real pointer input, then exports them.
+// Draws pictures in Retrace with real pointer input, then exports them.
 const { chromium } = require("playwright");
 const fs = require("fs");
 const path = require("path");

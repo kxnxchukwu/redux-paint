@@ -33,8 +33,8 @@ export const project = slice.reducer;
 
 export const projectSelector = (state: RootState) => state.project;
 
-export const APP_NAME = "Redux Paint";
+export const APP_NAME = "Retrace";
 
-/** "Debbie's House - Redux Paint", or "Untitled - Redux Paint", as in XP. */
+/** "Debbie's House - Retrace", or "Untitled - Retrace", as in XP. */
 export const windowTitle = (open: OpenProject) =>
   `${open?.name ?? "Untitled"} - ${APP_NAME}`;
