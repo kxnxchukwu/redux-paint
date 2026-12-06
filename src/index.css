@@ -453,3 +453,37 @@ canvas.erasing {
     height: 32px;
   }
 }
+/* Phones in portrait (320-430px): buttons share each row instead of
+   wrapping one onto a line of its own. */
+@media (max-width: 440px) {
+  .toolbar .panel {
+    flex: 1 1 100%;
+  }
+
+  .toolbar .window-body > .field-row {
+    width: 100%;
+  }
+
+  .toolbar .field-row > button {
+    flex: 1;
+    min-width: 0;
+    padding: 0 4px;
+  }
+
+  .toolbar .field-row > * + * {
+    margin-left: 4px;
+  }
+
+}
+
+@media (max-width: 360px) {
+  .colours {
+    grid-template-columns: repeat(10, 28px);
+  }
+
+  button.colour {
+    width: 28px;
+    height: 28px;
+  }
+}
+

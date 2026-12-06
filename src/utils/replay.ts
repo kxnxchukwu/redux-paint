@@ -7,8 +7,48 @@ const MIN_DURATION = 1000;
 const MAX_DURATION = 10000;
 
 export const replayDuration = (strokes: Stroke[]) => {
-  const points = strokes.reduce((sum, s) => sum + s.points.length, 0);
+  const points = totalPoints(strokes);
   return Math.min(Math.max(points * MS_PER_POINT, MIN_DURATION), MAX_DURATION);
+};
+
+export const totalPoints = (strokes: Stroke[]) =>
+  strokes.reduce((sum, s) => sum + s.points.length, 0);
+
+/**
+ * Draws a drawing progressively onto an already-cleared context: each call
+ * draws up to `points` points in total. Strokes finished in earlier calls are
+ * not drawn again; the stroke in progress is redrawn from its start, which
+ * is invisible because strokes are opaque.
+ */
+export const createReplayer = (
+  context: CanvasRenderingContext2D,
+  strokes: Stroke[]
+) => {
+  let finished = 0;
+  return {
+    drawTo(points: number) {
+      let budget = points;
+      for (let index = 0; index < strokes.length && budget > 0; index++) {
+        const stroke = strokes[index];
+        if (budget < stroke.points.length) {
+          drawStroke({
+            context,
+            ...stroke,
+            points: stroke.points.slice(0, Math.max(budget, 1)),
+          });
+          break;
+        }
+        budget -= stroke.points.length;
+        if (index >= finished) {
+          drawStroke({ context, ...stroke });
+          finished = index + 1;
+        }
+      }
+    },
+    get done() {
+      return finished >= strokes.length;
+    },
+  };
 };
 
 /**
@@ -21,9 +61,9 @@ export const animateStrokes = (
   strokes: Stroke[],
   onDone: () => void
 ): (() => void) => {
-  const total = strokes.reduce((sum, s) => sum + s.points.length, 0);
+  const total = totalPoints(strokes);
   const duration = replayDuration(strokes);
-  let finished = 0; // strokes already drawn in full
+  const replayer = createReplayer(context, strokes);
   let frame = 0;
   let start: number | undefined;
 
@@ -31,29 +71,8 @@ export const animateStrokes = (
 
   const step = (now: number) => {
     start ??= now;
-    let budget = Math.ceil(((now - start) / duration) * total);
-
-    // Strokes before `finished` are on the canvas already; spend the point
-    // budget on the rest, drawing the one in progress up to where it's reached.
-    let index = 0;
-    for (; index < strokes.length && budget > 0; index++) {
-      const stroke = strokes[index];
-      if (budget < stroke.points.length) {
-        drawStroke({
-          context,
-          ...stroke,
-          points: stroke.points.slice(0, Math.max(budget, 1)),
-        });
-        break;
-      }
-      budget -= stroke.points.length;
-      if (index >= finished) {
-        drawStroke({ context, ...stroke });
-        finished = index + 1;
-      }
-    }
-
-    if (finished >= strokes.length) {
+    replayer.drawTo(Math.ceil(((now - start) / duration) * total));
+    if (replayer.done) {
       onDone();
       return;
     }
