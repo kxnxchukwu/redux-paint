@@ -1,7 +1,12 @@
 import { ReactElement, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { historyIndexSelector, redo, undo } from "../modules/historyIndex/slice";
-import { strokesLengthSelector } from "../modules/strokes/slice";
+import {
+  strokesLengthSelector,
+  strokesSelector,
+} from "../modules/strokes/slice";
+import { endStroke } from "../modules/sharedActions";
+import { clearStroke, visibleStrokes } from "../utils/history";
 
 export const EditPanel = (): ReactElement => {
   const dispatch = useDispatch();
@@ -9,6 +14,8 @@ export const EditPanel = (): ReactElement => {
   const historyIndex = useSelector(historyIndexSelector);
   const canUndo = historyIndex < undoLimit;
   const canRedo = historyIndex > 0;
+  const strokes = useSelector(strokesSelector);
+  const canClear = visibleStrokes(strokes, historyIndex).length > 0;
 
   // Ctrl/Cmd+Z to undo, Ctrl/Cmd+Shift+Z or Ctrl+Y to redo.
   useEffect(() => {
@@ -57,6 +64,16 @@ export const EditPanel = (): ReactElement => {
             title="Redo (Ctrl+Shift+Z)"
           >
             Redo
+          </button>
+          {/* Clear goes into the history, so Undo brings the drawing back. */}
+          <button
+            onClick={() =>
+              dispatch(endStroke({ stroke: clearStroke(), historyIndex }))
+            }
+            disabled={!canClear}
+            title="Clear the canvas (Undo brings it back)"
+          >
+            Clear
           </button>
         </div>
       </div>

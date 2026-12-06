@@ -10,6 +10,7 @@ import { EditPanel } from "./shared/EditPanel";
 import {
   beginStroke,
   currentStrokeSelector,
+  toStroke,
   updateStroke,
 } from "./modules/currentStroke/slice";
 import { historyIndexSelector } from "./modules/historyIndex/slice";
@@ -19,6 +20,8 @@ import { useCanvas } from "./CanvasContext";
 import { FilePanel } from "./shared/FilePanel";
 import ModalLayer from "./ModalLayer";
 import { Point } from "./utils/types";
+import { visibleStrokes } from "./utils/history";
+import { ToolsPanel } from "./shared/ToolsPanel";
 
 function App(): ReactElement {
   const dispatch = useDispatch();
@@ -49,11 +52,9 @@ function App(): ReactElement {
     requestAnimationFrame(() => {
       clearCanvas(canvas);
 
-      strokes
-        .slice(0, strokes.length - historyIndex)
-        .forEach((stroke) =>
-          drawStroke({ context, points: stroke.points, colour: stroke.colour })
-        );
+      visibleStrokes(strokes, historyIndex).forEach((stroke) =>
+        drawStroke({ context, ...stroke })
+      );
     });
   }, [historyIndex, strokes, getCanvasWithContext]);
 
@@ -68,8 +69,6 @@ function App(): ReactElement {
 
     context.lineJoin = "round";
     context.lineCap = "round";
-    context.lineWidth = 5;
-    context.strokeStyle = "black";
 
     clearCanvas(canvas);
   }, [getCanvasWithContext]);
@@ -82,11 +81,7 @@ function App(): ReactElement {
     }
 
     requestAnimationFrame(() => {
-      drawStroke({
-        context,
-        points: currentStroke.points,
-        colour: currentStroke.colour,
-      });
+      drawStroke({ context, ...toStroke(currentStroke) });
     });
   }, [currentStroke, getCanvasWithContext]);
 
@@ -113,7 +108,7 @@ function App(): ReactElement {
 
   const endDrawing = () => {
     if (isDrawing) {
-      dispatch(endStroke({ stroke: currentStroke, historyIndex }));
+      dispatch(endStroke({ stroke: toStroke(currentStroke), historyIndex }));
     }
   };
 
@@ -135,6 +130,7 @@ function App(): ReactElement {
           <div className="canvas-frame">
             <canvas
               ref={canvasRef}
+              className={currentStroke.erasing ? "erasing" : undefined}
               role="img"
               aria-label="Drawing canvas. Draw with a mouse, finger or stylus."
               onPointerDown={startDrawing}
@@ -146,6 +142,7 @@ function App(): ReactElement {
         </div>
         <div className="toolbar" role="toolbar" aria-label="Paint tools">
           <EditPanel />
+          <ToolsPanel />
           <ColourPanel />
           <FilePanel />
         </div>

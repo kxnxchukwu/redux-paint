@@ -6,6 +6,7 @@ import { getCanvasImage } from "./utils/canvasUtils";
 import { getBase64Thumbnail } from "./utils/scaler";
 import { strokesSelector } from "./modules/strokes/slice";
 import { historyIndexSelector } from "./modules/historyIndex/slice";
+import { visibleStrokes } from "./utils/history";
 import { useAppDispatch } from "./store";
 import { Modal } from "./shared/Modal";
 import { getErrorMessage, useSaveProjectMutation } from "./api/projectsApi";
@@ -37,9 +38,9 @@ export default function ProjectSaveModal(): ReactElement {
       await saveProject({
         name: trimmedName,
         image: thumbnail,
-        // Only what is on the canvas: undone strokes are not part of the
-        // drawing (they used to be saved too).
-        strokes: strokes.slice(0, strokes.length - historyIndex),
+        // Only what is on the canvas: undone strokes, and anything before a
+        // Clear, are not part of the drawing.
+        strokes: visibleStrokes(strokes, historyIndex),
       }).unwrap();
       close();
     } catch {

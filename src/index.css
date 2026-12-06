@@ -151,6 +151,45 @@ button.colour[aria-pressed="true"] {
   box-shadow: inset 0 0 0 4px #fff;
 }
 
+/* Tools: brush/eraser toggle above a row of size buttons. */
+.toolbar .panel > .window-body.tools {
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sizes {
+  display: flex;
+  gap: 4px;
+}
+
+/* xp.css gives buttons a 75px minimum width; these are square. */
+button.size {
+  min-width: 0;
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.size-dot {
+  display: block;
+  border-radius: 50%;
+  background: #000;
+}
+
+/* Selected tool and size stay pressed in, like xp.css's :active look. */
+.tools button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #cdcac3, #e3e3db 8%, #e5e5de 94%, #f2f2f1);
+  border-color: #0a246a;
+  font-weight: bold;
+}
+
+canvas.erasing {
+  cursor: cell;
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
