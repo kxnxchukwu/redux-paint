@@ -1,18 +1,18 @@
-# Redux Paint
+# Retrace
 
 [![CI](https://github.com/kxnxchukwu/redux-paint/actions/workflows/ci.yml/badge.svg)](https://github.com/kxnxchukwu/redux-paint/actions/workflows/ci.yml)
 
-A Windows XP–style paint app in the browser. You can draw with a mouse, finger or stylus, save drawings to the cloud, and share a link that replays how a drawing was made.
+A Windows XP–style paint app in the browser, formerly called Redux Paint. You can draw with a mouse, finger or stylus, save drawings to the cloud, and share a link that replays how a drawing was made.
 
 **Live:** https://reduxpaint.netlify.app/
 
-![A sunset drawn in Redux Paint, replaying stroke by stroke](docs/drawings/sunset-sail.gif)
+![A sunset drawn in Retrace, replaying stroke by stroke](docs/drawings/sunset-sail.gif)
 
 *Exported from the app with the GIF button. There's [another one](docs/drawings/moon-cat.gif).*
 
 | Laptop | Phone |
 |---|---|
-| ![Redux Paint on a laptop](docs/screenshots/tools-laptop.png) | ![Redux Paint on a phone, replaying a drawing](docs/screenshots/replay-phone.png) |
+| ![Retrace on a laptop](docs/screenshots/tools-laptop.png) | ![Retrace on a phone, replaying a drawing](docs/screenshots/replay-phone.png) |
 
 ## Features
 

@@ -135,11 +135,11 @@ describe("open project title", () => {
   it("is Untitled until a project is loaded, then uses its name", async () => {
     mockApi(() => ({ status: 200, body: project }));
     const store = makeStore();
-    expect(windowTitle(store.getState().project)).toBe("Untitled - Redux Paint");
+    expect(windowTitle(store.getState().project)).toBe("Untitled - Retrace");
 
     await store.dispatch(loadProject("a"));
     expect(windowTitle(store.getState().project)).toBe(
-      "Scrambles - Redux Paint"
+      "Scrambles - Retrace"
     );
   });
 
