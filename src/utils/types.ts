@@ -39,6 +39,11 @@ export interface Project extends ProjectSummary {
 }
 
 export type NewProject = Omit<Project, "id">;
+
+/** What saving returns: the project plus its delete key, sent only this once. */
+export interface SavedProject extends Project {
+  deleteKey: string;
+}
 export interface RootState {
   currentStroke: CurrentStroke;
   strokes: Stroke[];

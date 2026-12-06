@@ -32,7 +32,16 @@ import { loadProject } from "./modules/strokes/slice";
 import { replayingSelector, stopReplay } from "./modules/replay/slice";
 import { dismissNotice, showNotice } from "./modules/notice/slice";
 import { animateStrokes } from "./utils/replay";
-import { sharedProjectId, showInAddressBar } from "./utils/shareLink";
+import {
+  clearAddressBar,
+  sharedProjectId,
+  showInAddressBar,
+} from "./utils/shareLink";
+import {
+  deleteKeyFromHash,
+  forgetDeleteKey,
+  rememberDeleteKey,
+} from "./utils/deleteKeys";
 import { StatusBar } from "./shared/StatusBar";
 import { useAppDispatch } from "./store";
 
@@ -47,7 +56,9 @@ function App(): ReactElement {
   const title = windowTitle(openProject);
   const replaying = useSelector(replayingSelector);
 
-  // Open a shared link (/?p=<id>) once on start.
+  // Open a shared link (/?p=<id>) once on start. A delete link also has
+  // #delete=<key>: keep the key in this browser and take it out of the
+  // address bar, so it isn't shared by accident.
   const openedSharedLink = useRef(false);
   useEffect(() => {
     const id = sharedProjectId();
@@ -55,25 +66,42 @@ function App(): ReactElement {
       return;
     }
     openedSharedLink.current = true;
+    const deleteKey = deleteKeyFromHash();
+    if (deleteKey) {
+      rememberDeleteKey(id, deleteKey);
+      showInAddressBar(id);
+    }
     dispatch(showNotice({ text: "Opening shared drawing…", persist: true }));
     dispatch(loadProject(id))
       .unwrap()
-      .then(() => dispatch(dismissNotice()))
-      .catch((message) =>
+      .then(() =>
+        dispatch(
+          deleteKey
+            ? showNotice("You can delete this drawing from Load in this browser.")
+            : dismissNotice()
+        )
+      )
+      .catch((message) => {
+        if (deleteKey) forgetDeleteKey(id);
         dispatch(
           showNotice({
             text: `Couldn't open the shared drawing: ${message}`,
             persist: true,
           })
-        )
-      );
+        );
+      });
   }, [dispatch]);
 
   // Keep the address bar pointing at the open project, so it can be copied.
+  // When the open project is deleted, the link no longer works: drop it.
+  const hadProject = useRef(false);
   useEffect(() => {
     if (openProject) {
       showInAddressBar(openProject.id);
+    } else if (hadProject.current) {
+      clearAddressBar();
     }
+    hadProject.current = !!openProject;
   }, [openProject]);
 
   // Keep the browser tab in step with the title bar.

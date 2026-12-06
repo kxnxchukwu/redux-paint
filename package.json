@@ -8,10 +8,10 @@
   "scripts": {
     "dev": "vite",
     "start": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "yarn typecheck && vite build",
     "preview": "vite preview",
     "test": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p .netlify/functions"
   },
   "dependencies": {
     "@netlify/functions": "^3.0.0",

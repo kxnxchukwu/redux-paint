@@ -366,6 +366,48 @@ canvas.erasing {
   cursor: pointer;
 }
 
+/* Your drawings: a label and Delete under the card. */
+.project-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.project-actions button {
+  min-width: 0;
+  padding: 0 8px;
+}
+
+.project-badge {
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: #0a246a;
+  color: #fff;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.saved-dialog {
+  max-width: 420px;
+}
+
+.saved-dialog input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.saved-dialog-status:empty {
+  display: none;
+}
+
 /* Thumbnails fill the card (they are saved at about 200x150). */
 .project-card img {
   display: block;

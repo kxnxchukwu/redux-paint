@@ -20,6 +20,14 @@ export const showInAddressBar = (id: string) => {
   }
 };
 
+/** Back to the plain app URL, e.g. after the open project is deleted. */
+export const clearAddressBar = () => {
+  const url = new URL(window.location.href);
+  url.search = "";
+  url.hash = "";
+  window.history.replaceState(null, "", url.toString());
+};
+
 /**
  * Share with the system share sheet where there is one (phones), otherwise
  * copy to the clipboard. Resolves to what happened, for the status bar.

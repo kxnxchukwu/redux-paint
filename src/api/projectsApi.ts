@@ -1,7 +1,14 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import type { SerializedError } from "@reduxjs/toolkit";
-import type { NewProject, Project, ProjectSummary } from "../utils/types";
+import type {
+  NewProject,
+  Project,
+  ProjectSummary,
+  SavedProject,
+} from "../utils/types";
+import { DELETE_KEY_HEADER } from "./projectRules";
+import { forgetDeleteKey, rememberDeleteKey } from "../utils/deleteKeys";
 
 // Seconds a cached project list is reused before opening Load refetches it.
 // The list is shared, so it can change, but reopening the dialog shouldn't
@@ -32,14 +39,45 @@ export const projectsApi = createApi({
       keepUnusedDataFor: 300,
     }),
     // Saving marks the list as out of date, so the next Load includes it.
-    saveProject: builder.mutation<Project, NewProject>({
+    // The response carries the drawing's delete key, kept in this browser.
+    saveProject: builder.mutation<SavedProject, NewProject>({
       query: (project) => ({ url: "projects", method: "POST", body: project }),
       invalidatesTags: [{ type: "Project", id: "LIST" }],
+      async onQueryStarted(_project, { queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          rememberDeleteKey(data.id, data.deleteKey);
+        } catch {
+          // Shown by the caller.
+        }
+      },
+    }),
+    deleteProject: builder.mutation<{ id: string }, { id: string; key: string }>({
+      query: ({ id, key }) => ({
+        url: "projects",
+        method: "DELETE",
+        params: { id },
+        headers: { [DELETE_KEY_HEADER]: key },
+      }),
+      invalidatesTags: (_result, error, { id }) =>
+        error ? [] : [{ type: "Project", id: "LIST" }, { type: "Project", id }],
+      async onQueryStarted({ id }, { queryFulfilled }) {
+        try {
+          await queryFulfilled;
+          forgetDeleteKey(id);
+        } catch {
+          // Shown by the caller.
+        }
+      },
     }),
   }),
 });
 
-export const { useGetProjectsQuery, useSaveProjectMutation } = projectsApi;
+export const {
+  useGetProjectsQuery,
+  useSaveProjectMutation,
+  useDeleteProjectMutation,
+} = projectsApi;
 
 // A readable message from an RTK Query error.
 export function getErrorMessage(
