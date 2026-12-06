@@ -6,6 +6,10 @@ A Windows XP–style paint app in the browser. You can draw with a mouse, finger
 
 **Live:** https://reduxpaint.netlify.app/
 
+![A sunset drawn in Redux Paint, replaying stroke by stroke](docs/drawings/sunset-sail.gif)
+
+*Exported from the app with the GIF button. There's [another one](docs/drawings/moon-cat.gif).*
+
 | Laptop | Phone |
 |---|---|
 | ![Redux Paint on a laptop](docs/screenshots/tools-laptop.png) | ![Redux Paint on a phone, replaying a drawing](docs/screenshots/replay-phone.png) |
@@ -17,9 +21,9 @@ A Windows XP–style paint app in the browser. You can draw with a mouse, finger
 - **Save and load:** drawings are stored in MongoDB through a Netlify Function. The Load dialog shows thumbnails.
 - **Delete your own drawings, no account needed:** saving returns a secret delete key that your browser keeps, and your drawings are labelled "Yours" in Load. A delete link shown after saving does the same from another device. The server stores only a hash of each key.
 - **Share links:** `/?p=<id>` opens a saved drawing. On phones, the Share button opens the system share sheet.
-- **Replay:** redraws the drawing stroke by stroke.
+- **Replay:** redraws the drawing stroke by stroke, and the GIF button exports that replay as a looping animated GIF.
 - **Accessible:** keyboard-operable dialogs with focus trapping, named colour buttons with `aria-pressed`, landmarks, a live status bar for notices, and visible keyboard focus. The pages are checked with axe.
-- **Export** to PNG.
+- **Export** the picture as a PNG.
 
 ## How it works
 

@@ -12,6 +12,8 @@ import { project } from "../modules/project/slice";
 import { notice } from "../modules/notice/slice";
 import { modalVisible } from "../modules/modals/slice";
 import { FilePanel } from "../shared/FilePanel";
+import strokes from "../modules/strokes/slice";
+import historyIndex from "../modules/historyIndex/slice";
 import { CanvasProvider } from "../CanvasContext";
 import { Stroke } from "../utils/types";
 
@@ -31,7 +33,7 @@ describe("share links", () => {
 
   const renderFilePanel = (open: { id: string; name: string } | null) => {
     const store = configureStore({
-      reducer: { project, notice, modalVisible },
+      reducer: { project, notice, modalVisible, strokes, historyIndex },
       preloadedState: { project: open },
     });
     render(
@@ -47,6 +49,10 @@ describe("share links", () => {
   it("Share is disabled until a drawing is saved or loaded", () => {
     renderFilePanel(null);
     expect(screen.getByRole("button", { name: "Share" })).toBeDisabled();
+    // Nothing drawn yet, so there is no replay to export either.
+    expect(
+      screen.getByRole("button", { name: "Export replay as GIF" })
+    ).toBeDisabled();
   });
 
   it("copies the link and says so", async () => {
