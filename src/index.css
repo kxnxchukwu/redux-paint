@@ -31,6 +31,13 @@ button:not(:disabled) {
   color: #222;
 }
 
+/* xp.css draws a dotted outline on every focused button, including after a
+   tap or when a dialog returns focus to the button that opened it. Show it
+   only when the browser judges focus should be visible (keyboard use). */
+button:focus:not(:focus-visible) {
+  outline: none;
+}
+
 /* Visible keyboard focus everywhere (xp.css only styles some controls). */
 :focus-visible {
   outline: 2px dotted #000;
