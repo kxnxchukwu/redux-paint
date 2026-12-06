@@ -4,7 +4,7 @@
 
 A Windows XP–style paint app in the browser, formerly called Redux Paint. You can draw with a mouse, finger or stylus, save drawings to the cloud, and share a link that replays how a drawing was made.
 
-**Live:** https://reduxpaint.netlify.app/
+**Live:** https://retrace.kenechukwu.dev/
 
 ![A sunset drawn in Retrace, replaying stroke by stroke](docs/drawings/sunset-sail.gif)
 
@@ -99,7 +99,7 @@ CI runs the type-check, tests and build on every pull request.
 Drawings saved before delete keys existed have no key, and anything unpleasant someone saves is public. Set `ADMIN_DELETE_KEY` in Netlify's environment variables, then:
 
 ```bash
-curl -X DELETE "https://reduxpaint.netlify.app/.netlify/functions/projects?id=PROJECT_ID" -H "X-Delete-Key: $ADMIN_DELETE_KEY"
+curl -X DELETE "https://retrace.kenechukwu.dev/.netlify/functions/projects?id=PROJECT_ID" -H "X-Delete-Key: $ADMIN_DELETE_KEY"
 ```
 
 ## Background
