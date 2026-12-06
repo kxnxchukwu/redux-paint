@@ -46,6 +46,14 @@ h2.title-bar-text {
   line-height: inherit;
 }
 
+/* Long project names are cut short rather than overflowing on phones. */
+.app-window > .title-bar > .title-bar-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .app-window {
   display: flex;
   flex-direction: column;

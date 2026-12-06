@@ -2,6 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { configureStore } from "@reduxjs/toolkit";
 import { getErrorMessage, projectsApi } from "../api/projectsApi";
 import strokes, { loadProject } from "../modules/strokes/slice";
+import {
+  project as openProject,
+  windowTitle,
+} from "../modules/project/slice";
 
 const summary = { id: "a", name: "Scrambles", image: "data:," };
 const project = {
@@ -24,7 +28,11 @@ const mockApi = (
 
 const makeStore = () =>
   configureStore({
-    reducer: { strokes, [projectsApi.reducerPath]: projectsApi.reducer },
+    reducer: {
+      strokes,
+      project: openProject,
+      [projectsApi.reducerPath]: projectsApi.reducer,
+    },
     middleware: (gdm) => gdm().concat(projectsApi.middleware),
   });
 
@@ -120,5 +128,39 @@ describe("loadProject", () => {
       "Project not found."
     );
     expect(store.getState().strokes).toEqual([]);
+  });
+});
+
+describe("open project title", () => {
+  it("is Untitled until a project is loaded, then uses its name", async () => {
+    mockApi(() => ({ status: 200, body: project }));
+    const store = makeStore();
+    expect(windowTitle(store.getState().project)).toBe("Untitled - Redux Paint");
+
+    await store.dispatch(loadProject("a"));
+    expect(windowTitle(store.getState().project)).toBe(
+      "Scrambles - Redux Paint"
+    );
+  });
+
+  it("follows a save, which creates a new project", async () => {
+    mockApi(() => ({ status: 200, body: { ...project, id: "b", name: "Copy" } }));
+    const store = makeStore();
+
+    await store.dispatch(
+      projectsApi.endpoints.saveProject.initiate({
+        name: "Copy",
+        image: "data:,",
+        strokes: [],
+      })
+    );
+    expect(store.getState().project).toEqual({ id: "b", name: "Copy" });
+  });
+
+  it("stays put when loading fails", async () => {
+    mockApi(() => ({ status: 404, body: { error: "Project not found." } }));
+    const store = makeStore();
+    await store.dispatch(loadProject("missing"));
+    expect(store.getState().project).toBeNull();
   });
 });
