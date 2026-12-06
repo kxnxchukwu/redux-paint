@@ -21,6 +21,11 @@ const slice = createSlice({
       projectsApi.endpoints.saveProject.matchFulfilled,
       (_state, { payload }) => ({ id: payload.id, name: payload.name })
     );
+    // Deleting the open project leaves its drawing on the canvas, unsaved.
+    builder.addMatcher(
+      projectsApi.endpoints.deleteProject.matchFulfilled,
+      (state, { payload }) => (state?.id === payload.id ? null : state)
+    );
   },
 });
 
