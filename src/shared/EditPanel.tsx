@@ -7,6 +7,11 @@ import {
 } from "../modules/strokes/slice";
 import { endStroke } from "../modules/sharedActions";
 import { clearStroke, visibleStrokes } from "../utils/history";
+import {
+  replayingSelector,
+  startReplay,
+  stopReplay,
+} from "../modules/replay/slice";
 
 export const EditPanel = (): ReactElement => {
   const dispatch = useDispatch();
@@ -16,6 +21,7 @@ export const EditPanel = (): ReactElement => {
   const canRedo = historyIndex > 0;
   const strokes = useSelector(strokesSelector);
   const canClear = visibleStrokes(strokes, historyIndex).length > 0;
+  const replaying = useSelector(replayingSelector);
 
   // Ctrl/Cmd+Z to undo, Ctrl/Cmd+Shift+Z or Ctrl+Y to redo.
   useEffect(() => {
@@ -74,6 +80,13 @@ export const EditPanel = (): ReactElement => {
             title="Clear the canvas (Undo brings it back)"
           >
             Clear
+          </button>
+          <button
+            onClick={() => dispatch(replaying ? stopReplay() : startReplay())}
+            disabled={!canClear && !replaying}
+            title="Watch the drawing being drawn again"
+          >
+            {replaying ? "Stop" : "Replay"}
           </button>
         </div>
       </div>

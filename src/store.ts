@@ -4,6 +4,8 @@ import { currentStroke } from "./modules/currentStroke/slice";
 import { modalVisible } from "./modules/modals/slice";
 import historyIndex from "./modules/historyIndex/slice";
 import { project } from "./modules/project/slice";
+import { notice } from "./modules/notice/slice";
+import { replay } from "./modules/replay/slice";
 import { projectsApi } from "./api/projectsApi";
 import { RootState } from "./utils/types";
 import { useDispatch } from "react-redux";
@@ -21,6 +23,8 @@ export const store = configureStore({
     historyIndex,
     modalVisible,
     project,
+    notice,
+    replay,
     [projectsApi.reducerPath]: projectsApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>

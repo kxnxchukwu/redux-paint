@@ -198,6 +198,11 @@ canvas.erasing {
   cursor: cell;
 }
 
+/* Keep its height when there's nothing to say. */
+.app-window > .status-bar .status-bar-field {
+  min-height: 1.3em;
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;

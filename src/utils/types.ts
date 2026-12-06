@@ -1,5 +1,6 @@
 import { ModalState } from "../modules/modals/slice";
 import type { OpenProject } from "../modules/project/slice";
+import type { Notice } from "../modules/notice/slice";
 
 export interface Point {
   x: number;
@@ -44,4 +45,6 @@ export interface RootState {
   historyIndex: number;
   modalVisible: ModalState;
   project: OpenProject;
+  notice: Notice | null;
+  replay: boolean;
 }
