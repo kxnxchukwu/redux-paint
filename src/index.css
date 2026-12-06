@@ -31,6 +31,13 @@ button:not(:disabled) {
   color: #222;
 }
 
+/* xp.css draws a dotted outline on every focused button, including after a
+   tap or when a dialog returns focus to the button that opened it. Show it
+   only when the browser judges focus should be visible (keyboard use). */
+button:focus:not(:focus-visible) {
+  outline: none;
+}
+
 /* Visible keyboard focus everywhere (xp.css only styles some controls). */
 :focus-visible {
   outline: 2px dotted #000;
@@ -141,14 +148,28 @@ button.colour {
   border: none;
   border-radius: 0;
   cursor: pointer;
-  box-shadow: inset -1px -1px #fff, inset 1px 1px grey, inset -2px -2px #dfdfdf,
-    inset 2px 2px #0a0a0a;
+  --swatch-shadow: inset -1px -1px #fff, inset 1px 1px grey,
+    inset -2px -2px #dfdfdf, inset 2px 2px #0a0a0a;
+  box-shadow: var(--swatch-shadow);
 }
 
 button.colour[aria-pressed="true"] {
   outline: 3px solid #0a246a;
   outline-offset: -3px;
-  box-shadow: inset 0 0 0 4px #fff;
+  --swatch-shadow: inset 0 0 0 4px #fff;
+}
+
+/* xp.css gives buttons an orange "glow" on hover. Touch screens apply hover
+   to the last thing tapped and leave it there, so the glow got stuck on
+   buttons. Keep it for mouse users only. */
+@media (hover: none) {
+  button:not(:disabled):hover {
+    box-shadow: none;
+  }
+
+  button.colour:not(:disabled):hover {
+    box-shadow: var(--swatch-shadow);
+  }
 }
 
 .modal-backdrop {
