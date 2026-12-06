@@ -3,7 +3,7 @@ import strokes from "./modules/strokes/slice";
 import { currentStroke } from "./modules/currentStroke/slice";
 import { modalVisible } from "./modules/modals/slice";
 import historyIndex from "./modules/historyIndex/slice";
-import { projectsList } from "./modules/projectsList/slice";
+import { projectsApi } from "./api/projectsApi";
 import { RootState } from "./utils/types";
 import { useDispatch } from "react-redux";
 
@@ -19,10 +19,10 @@ export const store = configureStore({
     currentStroke,
     historyIndex,
     modalVisible,
-    projectsList,
+    [projectsApi.reducerPath]: projectsApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(devMiddleware),
+    getDefaultMiddleware().concat(projectsApi.middleware, ...devMiddleware),
 });
 
 export type AppThunk = ThunkAction<void, RootState, unknown, Action<string>>;

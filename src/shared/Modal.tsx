@@ -4,6 +4,8 @@ type ModalProps = {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  /** Extra class for the dialog window, e.g. to give it a fixed size. */
+  className?: string;
 };
 
 const FOCUSABLE =
@@ -11,7 +13,12 @@ const FOCUSABLE =
 
 // An accessible dialog: labelled, closes on Escape or backdrop click, keeps
 // keyboard focus inside while open and returns it to the opener afterwards.
-export function Modal({ title, onClose, children }: ModalProps): ReactElement {
+export function Modal({
+  title,
+  onClose,
+  children,
+  className,
+}: ModalProps): ReactElement {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -61,7 +68,7 @@ export function Modal({ title, onClose, children }: ModalProps): ReactElement {
     >
       <div
         ref={dialogRef}
-        className="window modal-panel"
+        className={`window modal-panel ${className ?? ""}`.trim()}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

@@ -1,41 +1,24 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { RootState } from "../../utils/types";
 import { endStroke } from "../sharedActions";
-import { newProject } from "../../api";
-import { getProjectById } from "../projectsList/slice";
+import { getErrorMessage, projectsApi } from "../../api/projectsApi";
 
 const initialState: RootState["strokes"] = [];
 
-type SaveProjectArg = {
-  projectName: string;
-  thumbnail: string;
-};
-
-export const saveProject = createAsyncThunk(
-  "SAVE_PROJECT",
-  async ({ projectName, thumbnail }: SaveProjectArg, { getState }) => {
-    const data = {
-      name: projectName,
-      image: thumbnail,
-      strokes: (getState() as RootState)?.strokes,
-    };
-    try {
-      const response = await newProject(data);
-      return response;
-    } catch (err) {
-      console.error(err);
-    }
-  }
-);
-
+// Fetch a project (from the cache if it was opened recently) and put its
+// strokes on the canvas. Rejects with a readable message on failure.
 export const loadProject = createAsyncThunk(
   "LOAD_PROJECT",
-  async (projectId: string, { getState }) => {
+  async (projectId: string, { dispatch, rejectWithValue }) => {
+    const request = dispatch(
+      projectsApi.endpoints.getProject.initiate(projectId)
+    );
     try {
-      const project = await getProjectById(getState() as RootState, projectId);
-      return project;
+      return await request.unwrap();
     } catch (error) {
-      console.error(error);
+      return rejectWithValue(getErrorMessage(error as never));
+    } finally {
+      request.unsubscribe();
     }
   }
 );

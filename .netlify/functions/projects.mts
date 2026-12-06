@@ -51,7 +51,7 @@ interface Point {
 
 // API Handler
 export const handler: Handler = async (event, _context) => {
-  const { httpMethod, body } = event;
+  const { httpMethod, body, queryStringParameters } = event;
 
   try {
     const database = await connectToDatabase();
@@ -60,13 +60,32 @@ export const handler: Handler = async (event, _context) => {
 
     switch (httpMethod) {
       case "GET": {
-        const projects = await projectsCollection.find({}).toArray();
-        if (!projects) {
+        const id = queryStringParameters?.id;
+
+        // GET ?id=... returns one project, strokes included.
+        if (id) {
+          const project = await projectsCollection.findOne(
+            { id },
+            { projection: { _id: 0 } }
+          );
+          if (!project) {
+            return {
+              statusCode: 404,
+              body: JSON.stringify({ error: "Project not found." }),
+            };
+          }
           return {
-            statusCode: 400,
-            body: JSON.stringify({ error: "No projects found." }),
+            statusCode: 200,
+            body: JSON.stringify(project),
           };
         }
+
+        // The list only needs what the Load dialog shows; strokes can be
+        // thousands of points per drawing, so they are fetched per project.
+        const projects = await projectsCollection
+          .find({}, { projection: { _id: 0, id: 1, name: 1, image: 1 } })
+          .sort({ _id: -1 }) // newest first
+          .toArray();
         return {
           statusCode: 200,
           body: JSON.stringify(projects),
