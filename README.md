@@ -1,6 +1,6 @@
 # Retrace
 
-[![CI](https://github.com/kxnxchukwu/redux-paint/actions/workflows/ci.yml/badge.svg)](https://github.com/kxnxchukwu/redux-paint/actions/workflows/ci.yml)
+[![CI](https://github.com/kxnxchukwu/retrace/actions/workflows/ci.yml/badge.svg)](https://github.com/kxnxchukwu/retrace/actions/workflows/ci.yml)
 
 A Windows XP–style paint app in the browser, formerly called Redux Paint. You can draw with a mouse, finger or stylus, save drawings to the cloud, and share a link that replays how a drawing was made.
 
