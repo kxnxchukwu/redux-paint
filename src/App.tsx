@@ -1,9 +1,14 @@
-import { ReactElement, useEffect, PointerEvent, useCallback } from "react";
+import {
+  ReactElement,
+  useEffect,
+  PointerEvent,
+  useCallback,
+  useRef,
+} from "react";
 import { WIDTH, HEIGHT } from "./constants";
 import "./App.css";
 import { clearCanvas, drawStroke, setCanvasSize } from "./utils/canvasUtils";
 import { useSelector } from "react-redux";
-import { useDispatch } from "react-redux";
 
 import { ColourPanel } from "./shared/ColourPanel";
 import { EditPanel } from "./shared/EditPanel";
@@ -23,15 +28,53 @@ import { Point } from "./utils/types";
 import { visibleStrokes } from "./utils/history";
 import { ToolsPanel } from "./shared/ToolsPanel";
 import { projectSelector, windowTitle } from "./modules/project/slice";
+import { loadProject } from "./modules/strokes/slice";
+import { replayingSelector, stopReplay } from "./modules/replay/slice";
+import { dismissNotice, showNotice } from "./modules/notice/slice";
+import { animateStrokes } from "./utils/replay";
+import { sharedProjectId, showInAddressBar } from "./utils/shareLink";
+import { StatusBar } from "./shared/StatusBar";
+import { useAppDispatch } from "./store";
 
 function App(): ReactElement {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const canvasRef = useCanvas();
   const currentStroke = useSelector(currentStrokeSelector);
   const isDrawing = !!currentStroke.points.length;
   const historyIndex = useSelector(historyIndexSelector);
   const strokes = useSelector(strokesSelector);
-  const title = windowTitle(useSelector(projectSelector));
+  const openProject = useSelector(projectSelector);
+  const title = windowTitle(openProject);
+  const replaying = useSelector(replayingSelector);
+
+  // Open a shared link (/?p=<id>) once on start.
+  const openedSharedLink = useRef(false);
+  useEffect(() => {
+    const id = sharedProjectId();
+    if (!id || openedSharedLink.current) {
+      return;
+    }
+    openedSharedLink.current = true;
+    dispatch(showNotice({ text: "Opening shared drawing…", persist: true }));
+    dispatch(loadProject(id))
+      .unwrap()
+      .then(() => dispatch(dismissNotice()))
+      .catch((message) =>
+        dispatch(
+          showNotice({
+            text: `Couldn't open the shared drawing: ${message}`,
+            persist: true,
+          })
+        )
+      );
+  }, [dispatch]);
+
+  // Keep the address bar pointing at the open project, so it can be copied.
+  useEffect(() => {
+    if (openProject) {
+      showInAddressBar(openProject.id);
+    }
+  }, [openProject]);
 
   // Keep the browser tab in step with the title bar.
   useEffect(() => {
@@ -52,7 +95,7 @@ function App(): ReactElement {
   useEffect(() => {
     const { canvas, context } = getCanvasWithContext();
 
-    if (!context || !canvas) {
+    if (!context || !canvas || replaying) {
       return;
     }
 
@@ -63,7 +106,20 @@ function App(): ReactElement {
         drawStroke({ context, ...stroke })
       );
     });
-  }, [historyIndex, strokes, getCanvasWithContext]);
+  }, [historyIndex, strokes, getCanvasWithContext, replaying]);
+
+  useEffect(() => {
+    const { canvas, context } = getCanvasWithContext();
+    if (!replaying || !canvas || !context) {
+      return;
+    }
+    return animateStrokes(
+      canvas,
+      context,
+      visibleStrokes(strokes, historyIndex),
+      () => dispatch(stopReplay())
+    );
+  }, [replaying, strokes, historyIndex, getCanvasWithContext, dispatch]);
 
   useEffect(() => {
     const { canvas, context } = getCanvasWithContext();
@@ -105,7 +161,7 @@ function App(): ReactElement {
 
   const startDrawing = (event: PointerEvent<HTMLCanvasElement>) => {
     // Primary button / single finger / pen tip only.
-    if (!event.isPrimary || event.button !== 0) {
+    if (!event.isPrimary || event.button !== 0 || replaying) {
       return;
     }
     // Keep receiving moves even if the pointer leaves the canvas.
@@ -154,6 +210,7 @@ function App(): ReactElement {
           <FilePanel />
         </div>
       </main>
+      <StatusBar />
       <ModalLayer />
     </div>
   );
