@@ -108,7 +108,7 @@ This started as the paint app from [**Fullstack React with TypeScript**](https:/
 - added RTK Query caching, brush sizes, the eraser, undoable Clear, share links, replay, and account-free deleting with per-drawing keys;
 - fixed bugs along the way, including undone strokes being saved and a crash in the Load dialog when the server returned an error.
 
-Much of the later work was done with [Claude Code](https://claude.com/claude-code) as a pair programmer.
+Some of the later work was done with [Claude Code](https://claude.com/claude-code) as a pair programmer.
 
 ## License
 
