@@ -8,7 +8,7 @@ A Windows XP–style paint app in the browser, formerly called Redux Paint. You 
 
 ![A sunset drawn in Retrace, replaying stroke by stroke](docs/drawings/sunset-sail.gif)
 
-*Exported from the app with the GIF button. There's [another one](docs/drawings/moon-cat.gif).*
+*Exported from the app with the GIF button. There are two more: [a moon cat](docs/drawings/moon-cat.gif) and [a sunflower](docs/drawings/sunflower.gif).*
 
 | Laptop | Phone |
 |---|---|

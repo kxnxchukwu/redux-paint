@@ -123,7 +123,12 @@ const pictures = {
   async Sunflower(p) {
     // Sky, paler towards the horizon, and two clouds.
     await p.size(20);
-    for (const [c, a, b] of [["Azure", 0, 230], ["Light cyan", 230, 620]]) { await p.colour(c); for (const y of seq(a, b, 14)) await p.line([[-10, y], [1034, y]], 40); }
+    await p.colour("Light cyan"); for (const y of seq(0, 620, 14)) await p.line([[-10, y], [1034, y]], 40);
+    // Deeper blue at the top, thinning out in stripes rather than stopping at a line.
+    await p.colour("Azure");
+    for (const y of seq(0, 112, 14)) await p.line([[-10, y], [1034, y]], 40);
+    for (const [i, y] of seq(126, 266, 14).entries()) { await p.size([20, 10, 10, 5, 5, 5, 2, 2, 2, 2, 2][i] ?? 2); await p.line(wave(y, 3, 70, -10, 1034, i), 0); }
+    await p.size(20);
     await p.colour("White");
     for (const [x, y, k] of [[150, 110, 1], [880, 300, 0.8]])
       for (const [dx, dy, r] of [[-50, 10, 34], [0, -12, 46], [52, 8, 36], [100, 16, 26]]) await p.line(disc(x + dx * k, y + dy * k, r * k), 0);
@@ -137,9 +142,9 @@ const pictures = {
     for (const dx of [-8, 8]) await p.line(bezier([512 + dx, 360], [500 + dx, 500], [530 + dx, 620], [505 + dx, 780]), 0);
     for (const [cx, cy, a] of [[420, 560, -0.5], [600, 480, 0.45]]) {
       await p.size(10);
-      for (const l of fillOval(cx, cy, 92, 34, a)) await p.line(l);
-      await p.colour("Dark teal"); await p.size(2);
-      await p.line(oval(cx, cy, 92, 34, a), 0);
+      for (const l of fillOval(cx, cy, 92, 34, a, 4, 5)) await p.line(l);
+      await p.colour("Dark teal"); await p.size(5);
+      await p.line(oval(cx, cy, 92, 34, a), 0); await p.size(2);
       const [c, s] = [Math.cos(a), Math.sin(a)];
       await p.line([[cx - 88 * c, cy - 88 * s], [cx + 80 * c, cy + 80 * s]]);
       await p.colour("Green");
@@ -150,7 +155,7 @@ const pictures = {
       for (const i of seq(0, n - 1, 1)) {
         const a = ((i + turn) / n) * Math.PI * 2, cx = hx + Math.cos(a) * r, cy = hy + Math.sin(a) * r;
         await p.colour(colour); await p.size(10);
-        for (const l of fillOval(cx, cy, rx, ry, a, 6)) await p.line(l);
+        for (const l of fillOval(cx, cy, rx, ry, a, 4, 5)) await p.line(l);
         await p.colour(colour === "Yellow" ? "Orange" : "Brown"); await p.size(2);
         await p.line(oval(cx, cy, rx, ry, a), 0);
       }
@@ -158,19 +163,24 @@ const pictures = {
     // The seed head: a dark disc, then seeds on a golden-angle spiral.
     await p.colour("Brown"); await p.size(20); await p.line(disc(hx, hy, 92), 0);
     await p.colour("Maroon"); await p.size(5); await p.line(ellipse(hx, hy, 96, 96), 0);
-    for (const i of seq(1, 190, 1)) {
-      const a = i * 2.39996, r = 6.3 * Math.sqrt(i);
-      await p.colour(i % 3 ? "Khaki" : "Olive"); await p.size(r > 60 ? 5 : 2);
+    await p.size(5);
+    for (const i of seq(1, 150, 1)) {
+      const a = i * 2.39996, r = 7.2 * Math.sqrt(i);
+      await p.colour(i % 2 ? "Khaki" : "Light yellow");
       await p.dot([hx + Math.cos(a) * r, hy + Math.sin(a) * r]);
     }
-    // A bee on its way over.
+    // A bee on its way over, trailing a loop-the-loop flight path.
+    const [bx, by] = [820, 160];
+    await p.colour("Black"); await p.size(2);
+    await p.line([...bezier([660, 380], [720, 400], [760, 300], [720, 280]), ...bezier([720, 280], [680, 265], [720, 200], [790, by + 4])], 8);
     await p.colour("Silver"); await p.size(10);
-    for (const [dx, dy] of [[-8, -22], [10, -24]]) await p.line(disc(820 + dx, 150 + dy, 14), 0);
-    await p.colour("Yellow"); await p.line(disc(820, 160, 22, 1.3, 1), 0);
+    for (const [dx, a] of [[-6, -1.9], [8, -1.3]]) for (const l of fillOval(bx + dx + Math.cos(a) * 20, by + Math.sin(a) * 20, 20, 12, a, 5, 6)) await p.line(l);
+    await p.colour("Yellow");
+    for (const l of fillOval(bx, by, 32, 22, 0, 5, 5)) await p.line(l);
     await p.colour("Black"); await p.size(5);
-    for (const dx of [-12, 2, 16]) await p.line([[820 + dx, 141], [820 + dx, 179]], 4);
-    await p.dot([794, 156]);
-    await p.size(2); await p.line([[770, 200], [745, 230], [715, 215], [690, 250], [660, 238]], 10);
+    for (const dx of [-14, -2, 10]) { const h = 22 * Math.sqrt(1 - (dx / 32) ** 2) - 3; await p.line([[bx + dx, by - h], [bx + dx, by + h]], 4); }
+    await p.size(2); await p.line(oval(bx, by, 32, 22, 0), 0);
+    await p.size(5); await p.dot([bx + 22, by - 5]);
   },
 };
 
