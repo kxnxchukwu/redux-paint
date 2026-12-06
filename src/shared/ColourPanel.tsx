@@ -44,7 +44,7 @@ const normalise = (colour: string) =>
 
 export const ColourPanel = (): ReactElement => {
   const dispatch = useDispatch();
-  const { colour: current } = useSelector(currentStrokeSelector);
+  const { colour: current, erasing } = useSelector(currentStrokeSelector);
   const selected = normalise(current);
 
   return (
@@ -69,7 +69,7 @@ export const ColourPanel = (): ReactElement => {
             className="colour"
             style={{ background: value }}
             aria-label={name}
-            aria-pressed={selected === value}
+            aria-pressed={!erasing && selected === value}
             title={name}
             onClick={() => dispatch(setStrokeColour(value))}
           />

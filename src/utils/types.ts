@@ -5,9 +5,24 @@ export interface Point {
   y: number;
 }
 
+/**
+ * One entry in the drawing's history. Usually a line; `clear: true` marks a
+ * Clear, so clearing the canvas can be undone like any stroke.
+ */
 export interface Stroke {
   points: Point[];
   colour: string;
+  /** Line width in canvas pixels. Drawings saved before sizes existed have none and use DEFAULT_BRUSH_SIZE. */
+  width?: number;
+  clear?: boolean;
+}
+
+/** The stroke being drawn, plus the tool settings for the next one. */
+export interface CurrentStroke {
+  points: Point[];
+  colour: string;
+  width: number;
+  erasing: boolean;
 }
 
 /** What the Load dialog lists: no strokes, to keep the list request small. */
@@ -23,7 +38,7 @@ export interface Project extends ProjectSummary {
 
 export type NewProject = Omit<Project, "id">;
 export interface RootState {
-  currentStroke: Stroke;
+  currentStroke: CurrentStroke;
   strokes: Stroke[];
   historyIndex: number;
   modalVisible: ModalState;
