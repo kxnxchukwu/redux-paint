@@ -22,6 +22,7 @@ import ModalLayer from "./ModalLayer";
 import { Point } from "./utils/types";
 import { visibleStrokes } from "./utils/history";
 import { ToolsPanel } from "./shared/ToolsPanel";
+import { projectSelector, windowTitle } from "./modules/project/slice";
 
 function App(): ReactElement {
   const dispatch = useDispatch();
@@ -30,6 +31,12 @@ function App(): ReactElement {
   const isDrawing = !!currentStroke.points.length;
   const historyIndex = useSelector(historyIndexSelector);
   const strokes = useSelector(strokesSelector);
+  const title = windowTitle(useSelector(projectSelector));
+
+  // Keep the browser tab in step with the title bar.
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
   const getCanvasWithContext = useCallback(
     (
       canvas: HTMLCanvasElement = canvasRef.current as HTMLCanvasElement
@@ -123,7 +130,7 @@ function App(): ReactElement {
   return (
     <div className="window app-window">
       <header className="title-bar">
-        <h1 className="title-bar-text">Redux Paint</h1>
+        <h1 className="title-bar-text">{title}</h1>
       </header>
       <main className="window-body app-body">
         <div className="canvas-area">

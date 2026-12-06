@@ -1,4 +1,5 @@
 import { ModalState } from "../modules/modals/slice";
+import type { OpenProject } from "../modules/project/slice";
 
 export interface Point {
   x: number;
@@ -42,4 +43,5 @@ export interface RootState {
   strokes: Stroke[];
   historyIndex: number;
   modalVisible: ModalState;
+  project: OpenProject;
 }
